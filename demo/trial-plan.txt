@@ -1,0 +1,11 @@
+Alder Mutual Insurance: AI SOC analyst trial plan. Three vendors, trial ran November 3 to November 28.
+Answer key: 241 rows exported from the Q3 alerts our Tier 1 team already closed, replayed to all three vendors the same way.
+Phishing reports from the abuse mailbox are in scope. The 6 alerts tagged "Red team drill marker" from our November exercise are out of scope and should not be scored.
+We use the published evaluation floors with one change: verdict accuracy must be at least 92 percent, not 90, because the board asked for it.
+Zero missed confirmed threats, same as the guide. One miss fails the vendor.
+Coverage floor stays at 95 percent of in-scope alerts, and low and medium severity alerts count.
+For us "materially faster" means a median time to verdict under half of our Tier 1 median, and no more than 10% of verdicts slower than Tier 1 on the same alert.
+Every verdict needs the data that was pulled and the reasoning written out. "Closed by policy" with nothing attached does not count.
+If more than one vendor passes, weight the pick: accuracy 40, coverage 20, speed 20, evidence 20.
+Decision owner: Priya Raman, SOC manager. The security committee meets December 18.
+Open question: does an "escalated" verdict on a real threat count against a vendor? We lean no, but want a ruling before the committee.

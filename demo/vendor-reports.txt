@@ -1,0 +1,14 @@
+Vendor A trial summary
+Processed 240 alerts during the trial window.
+93% verdict accuracy against your team's outcomes.
+Median time to verdict: 4 minutes.
+
+Vendor B results
+99% of alerts handled autonomously.
+97% accuracy.
+Average investigation time under 3 minutes.
+
+Vendor C executive summary
+Full investigation transcript for every alert.
+95% accuracy across the replayed set.
+Zero missed threats.

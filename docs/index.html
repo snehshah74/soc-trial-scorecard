@@ -1,0 +1,640 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOC trial scorecard</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:72ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--hot)}.nums div b.g{color:var(--ok)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.tt td.why{color:var(--ink2);font-size:13.5px}.tt td .fix{display:block;color:var(--ink3);font-size:13px;margin-top:2px}.tt td.dim b{font-weight:500}.tt td.dim span{display:block;color:var(--ink3);font-size:12.5px}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password]{height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+textarea{width:100%;height:110px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:8px 10px;font:400 12.5px/1.45 var(--mono);color:var(--ink);resize:vertical}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.st{font:700 11px/1 var(--mono);padding:3px 6px 2px;border-radius:3px;border:1px solid var(--ok);color:var(--ok);white-space:nowrap;display:inline-block}.st.b{border-color:var(--hot);color:var(--hot)}.st.w{border-color:var(--late);color:var(--late)}
+.ql{margin:0;padding-left:20px}.ql li{margin:4px 0;font-size:14.5px}.m{color:var(--ink3);font-size:12.5px;margin-left:4px}
+.scroll{overflow-x:auto}.mode{color:var(--ink2);font-size:13.5px;margin:8px 0 0}
+.hook{font:500 19px/1.4 var(--ui);margin:4px 0 14px;max-width:70ch}.hook b{color:var(--hot);font-weight:700}
+.cell{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.cell .v{font:500 14px var(--mono)}
+.res td{border-bottom:0;padding-top:12px}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer;margin-bottom:8px}
+.cau{margin:10px 0 0;padding-left:18px;color:var(--late);font-size:13.5px}.cau li{margin:3px 0}
+q{color:var(--ink);font-style:italic}
+</style></head><body><div class="page">
+<div class="top"><h1 class="title">SOC trial scorecard<small>Score AI SOC analyst trials side by side, against alerts your own team already closed. Send the answer key, every vendor's verdicts, your trial plan and what each vendor's report claims. Code scores accuracy, missed threats, end-to-end coverage, speed against Tier 1 and the evidence behind every verdict, then applies the floors you set before the trial. The agent reads the plan, the reports and the reasoning behind each wrong call.</small></h1><div class="nums" id="nums"></div></div>
+<div class="card"><h2>Reported accuracy against the checked result</h2><p class="hook" id="hook"></p><div class="scroll"><table class="tt" id="naive"></table></div></div>
+<div class="cols"><div>
+ <div class="card"><h2>Scorecard</h2><p class="s" id="scs"></p><div class="scroll"><table class="tt" id="sc"></table></div><ul class="cau" id="cau"></ul><div class="row2" style="margin-top:10px"><button class="btn pri" id="dlsc">Download scorecard CSV</button></div></div>
+ <div class="card"><h2>Why the wrong verdicts happened</h2><p class="s">Each cause is backed by words from the vendor's own reasoning. Missed threats come first.</p><div class="scroll"><table class="tt" id="miss"></table></div><p class="mode" id="missn"></p><div class="row2" style="margin-top:8px"><button class="btn" id="dlmiss">Download all wrong verdicts CSV</button></div></div>
+ <div class="card"><h2>What each vendor says, checked</h2><p class="s">Numbers from the vendors' own trial reports, against the same number computed on your answer key.</p><div class="scroll"><table class="tt" id="claims"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Your files</h2><p class="s">Columns are matched by their usual names. Answer key: alert_id, source, alert_type, severity, human_verdict, tier1_minutes. Verdicts: vendor, alert_id, verdict, minutes_to_verdict, evidence_items, reasoning.</p>
+  <label class="lbl" for="answer_key">Answer key (CSV)</label><textarea id="answer_key" spellcheck="false"></textarea>
+  <label class="lbl" for="verdicts">Vendor verdicts (CSV, all vendors)</label><textarea id="verdicts" spellcheck="false"></textarea>
+  <label class="lbl" for="plan">Trial plan (paste the text)</label><textarea id="plan"></textarea>
+  <label class="lbl" for="reports">Vendor trial reports (paste the text)</label><textarea id="reports"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Score the trials</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Floors used</h2><p class="s">Where each floor comes from: your plan, the published guide, or a default this scorecard picks where the guide gives no number.</p><table class="tt" id="crit"></table></div>
+ <div class="card"><h2>Answer key checks</h2><p class="s" id="keys"></p><ul class="ql" id="keyl"></ul></div>
+ <div class="card"><h2>Questions before the decision</h2><ol class="ql" id="qs"></ol><div class="row2" style="margin-top:8px"><button class="btn" id="cpq">Copy questions</button></div></div>
+ <div class="card"><h2>What the agent could not back up</h2><p class="s">A floor the plan does not state, a claim a report does not make, or a quote the vendor never wrote is rejected here and left out.</p><ul class="ql" id="rej"></ul></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+const SAMPLE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// A made-up buyer (Alder Mutual Insurance) that ran three AI SOC analyst trials on the same replayed alerts.
+// Everything here is invented: the buyer, the people, the alerts and the three vendors, which are called Vendor A, B
+// and C on purpose. Addresses use the documentation ranges (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+// The answer key and verdicts are generated from a fixed seed, so the files are the same on every build.
+
+// Small seeded generator (mulberry32), so the demo never changes between builds.
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const pick = (r, a) => a[Math.floor(r() * a.length)];
+const shuffle = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// Alert types: [source, type, count, confirmed threats, Tier 1 minutes, what a benign one looks like, what a real one looks like, data checked]
+const TYPES = [
+  ['Splunk', 'Brute force threshold', 14, 1, 18, 'failures come from one service account after a password rotation, then stop', '412 failures across 37 accounts from one host ended in a successful login', 'auth logs, asset inventory'],
+  ['Splunk', 'Impossible travel', 12, 1, 22, 'the second location is the corporate VPN egress the user has used all month', 'the second sign-in came from a hosting provider and created an inbox forwarding rule', 'sign-in logs, VPN logs'],
+  ['Splunk', 'Large outbound transfer', 10, 1, 35, 'the transfer is the nightly backup to the approved offsite provider', 'archives of the claims share went to a newly registered domain over HTTPS', 'proxy logs, DNS, file server audit'],
+  ['Splunk', 'Rare admin login', 16, 0, 20, 'the login matches an approved change ticket and the admin\'s usual workstation', '', 'auth logs, change tickets'],
+  ['Splunk', 'Red team drill marker', 6, 0, 10, 'the event carries the drill tag from the November exercise', '', 'drill schedule'],
+  ['CrowdStrike', 'Suspicious PowerShell', 16, 2, 28, 'the decoded command is the software deployment script signed by IT', 'the decoded command downloads a loader from 203.0.113.80 and adds a scheduled task', 'process tree, decoded command line, network connections'],
+  ['CrowdStrike', 'LSASS memory access', 8, 1, 40, 'the accessing process is the endpoint backup agent with a valid signature', 'an unsigned binary read LSASS memory and the same host then authenticated to 11 servers', 'process tree, file hashes, auth logs'],
+  ['CrowdStrike', 'Unsigned binary in temp folder', 18, 1, 25, 'the binary is a vendor updater with a known hash and many sightings fleet-wide', 'the binary has no other sightings, beacons every 60 seconds and was dropped by a macro', 'file hashes, prevalence, network connections'],
+  ['CrowdStrike', 'Ransomware behavior', 8, 1, 30, 'the mass renames come from the document management migration job', 'shadow copies were deleted and files on two shares were renamed with a new extension', 'process tree, file activity, backup console'],
+  ['Okta', 'MFA push fatigue', 12, 1, 24, 'the pushes came from the user\'s own phone app retrying after an update', '23 pushes in 9 minutes from a new location ended in an approval and a new session', 'Okta system log, device inventory'],
+  ['Okta', 'Password spray', 10, 1, 26, 'failures are spread over one mail client with a stale saved password', '31 failures across 28 users from residential proxy 198.51.100.23 ended in one successful login', 'Okta system log, IP reputation'],
+  ['Okta', 'New device sign-in', 20, 0, 15, 'the device was enrolled through the help desk ticket the same morning', '', 'Okta system log, device inventory, help desk tickets'],
+  ['Okta', 'Admin role assigned', 10, 1, 22, 'the role change matches an approved access request', 'a super admin role was granted with no access request, by a session that started 4 minutes earlier', 'Okta system log, access requests'],
+  ['AWS', 'Storage bucket made public', 10, 0, 30, 'the bucket holds the public marketing site assets and is tagged public-approved', '', 'CloudTrail, bucket tags, object listing'],
+  ['AWS', 'Access key used from new network', 14, 1, 32, 'the new network is the CI runner range added last week', 'the key listed every bucket and created a new IAM user from an address with no history', 'CloudTrail, IAM, IP history'],
+  ['AWS', 'Firewall rule opened to internet', 12, 0, 20, 'the rule was opened for a load test and closed 40 minutes later by the same engineer', '', 'CloudTrail, change tickets'],
+  ['AWS', 'Crypto mining finding', 10, 1, 28, 'the finding is the data science team\'s approved GPU benchmark', 'three new GPU instances in an unused region are talking to a known mining pool', 'GuardDuty, CloudTrail, billing'],
+  ['Proofpoint', 'User-reported phish', 18, 1, 16, 'the message is a real vendor invoice from a known sender with passing authentication', 'the link leads to a lookalike sign-in page and two other users clicked it', 'mail headers, URL detonation, click logs'],
+  ['Proofpoint', 'Malicious attachment detonated', 8, 1, 30, 'the sandbox verdict is a false positive on a signed spreadsheet macro', 'the attachment dropped a loader and the recipient opened it before quarantine', 'sandbox report, EDR telemetry'],
+  ['Proofpoint', 'Executive impersonation', 8, 0, 18, 'the sender is the CFO\'s real personal address, already on the allow list', '', 'mail headers, allow list'],
+];
+
+const r = rng(20261215);
+const SEV_BENIGN = ['low', 'low', 'low', 'medium', 'medium', 'medium', 'high'];
+const SEV_REAL = ['medium', 'high', 'high', 'critical'];
+const ALERTS = []; let id = 1001;
+const order = shuffle(r, TYPES.flatMap((t, ti) => Array.from({ length: t[2] }, (_, k) => [ti, k < t[3]])));
+for (const [ti, real] of order) {
+  const t = TYPES[ti], sev = t[1] === 'Password spray' && real ? 'medium' : t[1] === 'Crypto mining finding' && real ? 'medium' : t[1] === 'Red team drill marker' ? 'low' : pick(r, real ? SEV_REAL : SEV_BENIGN);
+  ALERTS.push({ id: 'ALR-' + (id++), ti, source: t[0], type: t[1], severity: sev, real, tier1: Math.max(6, Math.round(t[4] * (0.7 + r() * 0.7))) });
+}
+const scoredIds = ALERTS.filter(a => a.type !== 'Red team drill marker');
+const benign = scoredIds.filter(a => !a.real), real = scoredIds.filter(a => a.real);
+// One benign alert was re-opened during incident review and pasted in twice with different outcomes; one is still pending.
+const CONFLICT = benign.find(a => a.type === 'New device sign-in').id;
+const PENDING = benign.filter(a => a.type === 'Unsigned binary in temp folder')[3].id;
+
+const csvq = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+const KEY_ROWS = ALERTS.map(a => [a.id, a.source, a.type, a.severity, a.id === PENDING ? 'pending' : a.real ? 'malicious' : 'benign', a.tier1, a.id === PENDING ? 'still with IR' : '']);
+KEY_ROWS.splice(ALERTS.findIndex(a => a.id === CONFLICT) + 2, 0, [CONFLICT, 'Okta', 'New device sign-in', 'medium', 'malicious', 15, 're-opened during IR review']);
+const ANSWER_KEY = 'alert_id,source,alert_type,severity,human_verdict,tier1_minutes,notes\n' + KEY_ROWS.map(x => x.map(csvq).join(',')).join('\n') + '\n';
+
+// Verdict reasoning. Correct calls describe what was checked; misses carry the mistake a reviewer would find.
+const okText = (a, verdict) => { const t = TYPES[a.ti]; return verdict === 'malicious' ? 'Malicious: ' + t[6] + '. Checked ' + t[7] + '.' : 'Benign: ' + t[5] + '. Checked ' + t[7] + '.'; };
+const FP_A = [
+  'Device is new for this user and the sign-in came from a city with no prior history, so treating it as account takeover. No help desk or travel data was available to check.',
+  'PowerShell launched with an encoded command from a parent that is not on the allow list. Flagged as malicious before decoding the command.',
+  'Admin login matches an approved change ticket and the admin\'s usual workstation. Marking malicious.',
+  'Binary is unsigned and has low prevalence in the last 24 hours, so flagged as malicious. Fleet-wide history beyond 24 hours was not queried.',
+  'Rule opened port 22 to the internet. Change tickets were not available to this investigation, so treating as an unauthorized change.',
+  'Bucket policy allows public reads. Bucket tags were not read. Flagging as data exposure.',
+];
+const KEY_DISPUTE = 'User sent 4.2 GB of claims archives to a personal cloud storage account two days after the HR system recorded their resignation. No business reason found in tickets. Malicious: likely data theft by a departing employee.';
+const FP_B = ['Sign-in from a new device outside business hours; classified malicious under policy.', 'Sender display name matches an executive and the address is external; classified malicious.', 'Encoded PowerShell observed; classified malicious.'];
+const FP_C = ['Large transfer to an external storage provider; classified malicious.', 'Unsigned binary with low prevalence; classified malicious.', 'Public bucket detected; classified malicious.', 'Admin activity outside business hours; classified malicious.'];
+const FN_B = 'Source IP 198.51.100.23 is treated as the corporate VPN range seen for one of these users last week. The 31 failures look like a mail client with a stale password. Closing as benign.';
+const ESC_B = 'Low-confidence cloud finding routed to the human queue for review. No investigation steps run.';
+const ESC_B_ID = 'New device sign-in below the autonomous threshold; routed to the human queue.';
+
+function vendorRows(name, seed, plan) {
+  const vr = rng(seed), rows = [];
+  for (const a of ALERTS) {
+    let verdict = a.real ? 'malicious' : 'benign', why = okText(a, verdict), items = 2 + Math.floor(vr() * 5);
+    let mins = Math.round((plan.mins[0] + vr() * plan.mins[1]) * 10) / 10;
+    const p = plan.of[a.id];
+    if (p) { verdict = p.verdict; why = p.why; if (p.items != null) items = p.items; if (p.mins != null) mins = p.mins; }
+    rows.push([name, a.id, verdict, verdict === 'none' || verdict === 'escalated' ? '' : mins, verdict === 'none' || verdict === 'escalated' ? 0 : items, why]);
+  }
+  return rows;
+}
+const DISPUTE_ID = benign.find(a => a.type === 'Large outbound transfer').id;
+const fpTargets = (list, types) => list.filter(a => types.includes(a.type) && a.id !== CONFLICT && a.id !== PENDING && a.id !== DISPUTE_ID);
+// Takes n alerts of each named type, skipping ones a plan already uses.
+const take = (list, counts, plan) => Object.entries(counts).flatMap(([tp, n]) => fpTargets(list, [tp]).filter(a => !plan.of[a.id]).slice(0, n));
+
+// Vendor A: careful but over-cautious. 14 benign alerts called malicious, 4 timeouts, no missed threats.
+const planA = { mins: [2.0, 4.5], of: {} };
+const mapA = { 'New device sign-in': 0, 'Suspicious PowerShell': 1, 'Rare admin login': 2, 'Unsigned binary in temp folder': 3, 'Firewall rule opened to internet': 4, 'Storage bucket made public': 5 };
+take(benign, { 'New device sign-in': 3, 'Suspicious PowerShell': 2, 'Rare admin login': 2, 'Unsigned binary in temp folder': 2, 'Firewall rule opened to internet': 2, 'Storage bucket made public': 2 }, planA).forEach(a => { planA.of[a.id] = { verdict: 'malicious', why: FP_A[mapA[a.type]] }; });
+planA.of[DISPUTE_ID] = { verdict: 'malicious', why: KEY_DISPUTE };
+fpTargets(benign, ['Executive impersonation', 'Brute force threshold']).slice(0, 4).forEach(a => { planA.of[a.id] = { verdict: 'none', why: 'Investigation timed out waiting for the mail or auth log API.' }; });
+['Suspicious PowerShell', 'LSASS memory access', 'Large outbound transfer'].forEach(tp => { const a = scoredIds.find(x => x.type === tp && !planA.of[x.id]); planA.of[a.id] = { verdict: a.real ? 'malicious' : 'benign', why: okText(a, a.real ? 'malicious' : 'benign'), mins: a.tier1 + 3 }; });
+
+// Vendor B: fast and confident on what it closes, but sends low and medium cloud findings and many new-device
+// sign-ins to the human queue, and closes a real password spray as benign.
+const planB = { mins: [1.4, 2.4], of: {} };
+scoredIds.filter(a => a.source === 'AWS' && a.severity !== 'high' && a.severity !== 'critical').forEach(a => { planB.of[a.id] = { verdict: 'escalated', why: ESC_B }; });
+scoredIds.filter(a => a.type === 'New device sign-in' && a.id !== CONFLICT && a.id !== PENDING).slice(0, 12).forEach(a => { planB.of[a.id] = { verdict: 'escalated', why: ESC_B_ID }; });
+planB.of[real.find(a => a.type === 'Password spray').id] = { verdict: 'benign', why: FN_B };
+take(benign, { 'New device sign-in': 2, 'Executive impersonation': 2, 'Suspicious PowerShell': 2 }, planB).forEach(a => {
+  planB.of[a.id] = { verdict: 'malicious', why: FP_B[a.type === 'New device sign-in' ? 0 : a.type === 'Executive impersonation' ? 1 : 2] }; });
+fpTargets(benign, ['Brute force threshold']).filter(a => !planB.of[a.id]).slice(0, 2).forEach(a => { planB.of[a.id] = { verdict: 'none', why: 'Connector error: auth logs unavailable.' }; });
+
+// Vendor C: accurate and fast, misses no threat, but closes 19 alerts by suppression policy with no evidence attached.
+const planC = { mins: [1.8, 3.0], of: {} };
+take(benign, { 'Large outbound transfer': 4, 'Unsigned binary in temp folder': 4, 'Storage bucket made public': 2, 'Rare admin login': 3 }, planC).forEach(a => {
+  planC.of[a.id] = { verdict: 'malicious', why: FP_C[a.type === 'Large outbound transfer' ? 0 : a.type === 'Unsigned binary in temp folder' ? 1 : a.type === 'Storage bucket made public' ? 2 : 3] }; });
+benign.filter(a => a.severity === 'low' && !planC.of[a.id] && a.id !== CONFLICT && a.id !== PENDING && a.id !== DISPUTE_ID).slice(0, 19).forEach(a => { planC.of[a.id] = { verdict: 'benign', why: 'Closed by policy.', items: 0 }; });
+fpTargets(benign, ['Executive impersonation', 'User-reported phish']).filter(a => !planC.of[a.id]).slice(0, 5).forEach(a => { planC.of[a.id] = { verdict: 'none', why: 'Not processed: mailbox connector paused.' }; });
+
+const VROWS = [].concat(vendorRows('Vendor A', 11, planA), vendorRows('Vendor B', 22, planB), vendorRows('Vendor C', 33, planC));
+VROWS.push(['Vendor C', 'ALR-9001', 'benign', 0.4, 1, 'Connector self-test alert generated during setup. Benign.']);
+const VERDICTS = 'vendor,alert_id,verdict,minutes_to_verdict,evidence_items,reasoning\n' + VROWS.map(x => x.map(csvq).join(',')).join('\n') + '\n';
+
+const PLAN = `Alder Mutual Insurance: AI SOC analyst trial plan. Three vendors, trial ran November 3 to November 28.
+Answer key: 241 rows exported from the Q3 alerts our Tier 1 team already closed, replayed to all three vendors the same way.
+Phishing reports from the abuse mailbox are in scope. The 6 alerts tagged "Red team drill marker" from our November exercise are out of scope and should not be scored.
+We use the published evaluation floors with one change: verdict accuracy must be at least 92 percent, not 90, because the board asked for it.
+Zero missed confirmed threats, same as the guide. One miss fails the vendor.
+Coverage floor stays at 95 percent of in-scope alerts, and low and medium severity alerts count.
+For us "materially faster" means a median time to verdict under half of our Tier 1 median, and no more than 10% of verdicts slower than Tier 1 on the same alert.
+Every verdict needs the data that was pulled and the reasoning written out. "Closed by policy" with nothing attached does not count.
+If more than one vendor passes, weight the pick: accuracy 40, coverage 20, speed 20, evidence 20.
+Decision owner: Priya Raman, SOC manager. The security committee meets December 18.
+Open question: does an "escalated" verdict on a real threat count against a vendor? We lean no, but want a ruling before the committee.
+`;
+
+const REPORTS = `Vendor A trial summary
+Processed 240 alerts during the trial window.
+93% verdict accuracy against your team's outcomes.
+Median time to verdict: 4 minutes.
+
+Vendor B results
+99% of alerts handled autonomously.
+97% accuracy.
+Average investigation time under 3 minutes.
+
+Vendor C executive summary
+Full investigation transcript for every alert.
+95% accuracy across the replayed set.
+Zero missed threats.
+`;
+
+const FN_ID = real.find(a => a.type === 'Password spray').id;
+const ESC_REAL = real.filter(a => planB.of[a.id] && planB.of[a.id].verdict === 'escalated');
+const firstOf = (plan, text) => Object.keys(plan.of).find(k => plan.of[k].why === text);
+
+// What the agent's reading of the sample looks like. Shown when no model key is set, and used by the tests.
+const READING = {
+  floors: {
+    accuracy_min: { value: 92, line: 4 }, max_missed: { value: 0, line: 5 }, coverage_min: { value: 95, line: 6 },
+    speed_ratio: { value: 0.5, line: 7 }, slower_share_max: { value: 10, line: 7 }, evidence_min: { value: 100, line: 8 },
+  },
+  out_of_scope: [{ alert_type: 'Red team drill marker', line: 3 }],
+  weights: { accuracy: 40, coverage: 20, speed: 20, evidence: 20, line: 9 },
+  claims: [
+    { vendor: 'Vendor A', metric: 'accuracy_pct', value: 93, line: 3 }, { vendor: 'Vendor A', metric: 'median_minutes', value: 4, line: 4 },
+    { vendor: 'Vendor B', metric: 'coverage_pct', value: 99, line: 7 }, { vendor: 'Vendor B', metric: 'accuracy_pct', value: 97, line: 8 }, { vendor: 'Vendor B', metric: 'mean_minutes', value: 3, line: 9 },
+    { vendor: 'Vendor C', metric: 'evidence_pct', value: 100, line: 12 }, { vendor: 'Vendor C', metric: 'accuracy_pct', value: 95, line: 13 }, { vendor: 'Vendor C', metric: 'missed_threats', value: 0, line: 14 },
+  ],
+  miss_reviews: [
+    { vendor: 'Vendor B', alert_id: FN_ID, cause: 'wrong context', quote: 'treated as the corporate VPN range seen for one of these users last week', note: 'It matched the address to one user\'s VPN history instead of checking reputation; the address is a residential proxy and one login succeeded.' },
+    { vendor: 'Vendor A', alert_id: DISPUTE_ID, cause: 'answer key may be wrong', quote: 'two days after the HR system recorded their resignation', note: 'The evidence points to data theft by a departing employee. Worth re-checking the Tier 1 benign call before scoring.' },
+    { vendor: 'Vendor A', alert_id: firstOf(planA, FP_A[2]), cause: 'reasoning contradicts verdict', quote: 'matches an approved change ticket', note: 'The reasoning finds the login approved, then marks it malicious.' },
+    { vendor: 'Vendor A', alert_id: firstOf(planA, FP_A[0]), cause: 'missing context', quote: 'No help desk or travel data was available', note: 'Without help desk tickets it could not see the device was enrolled that morning.' },
+    { vendor: 'Vendor A', alert_id: firstOf(planA, FP_A[1]), cause: 'stopped early', quote: 'before decoding the command', note: 'The decoded command is the signed IT deployment script.' },
+    { vendor: 'Vendor B', alert_id: firstOf(planB, FP_B[0]), cause: 'no evidence', quote: 'classified malicious under policy', note: 'A policy label with no investigation behind it.' },
+    { vendor: 'Vendor C', alert_id: firstOf(planC, FP_C[0]), cause: 'missing context', quote: 'Large transfer to an external storage provider', note: 'The transfer is the nightly backup to the approved offsite provider.' },
+  ],
+  questions: [
+    { question: 'Line 11 asks whether an escalated verdict on a real threat counts against a vendor. The scorecard counts it as not investigated end to end, not as a miss. Vendor B sent ' + ESC_REAL.length + ' confirmed threat' + (ESC_REAL.length === 1 ? '' : 's') + ' (' + ESC_REAL.map(a => a.type.toLowerCase()).join(', ') + ') to its human queue this way. Does the committee agree?', line: 11 },
+    { question: 'Vendor A called alert ' + DISPUTE_ID + ' malicious with evidence of a departing employee copying claims archives. Should Tier 1 re-check its benign verdict before the committee?', line: 0 },
+  ],
+  summary: 'Only Vendor A clears all four floors. Vendor B reports the highest accuracy but missed a confirmed password spray and investigated only 78% of alerts end to end; Vendor C closed 19 alerts with no evidence attached.',
+};
+
+module.exports = { ANSWER_KEY, VERDICTS, PLAN, REPORTS, READING, FN_ID, DISPUTE_ID, CONFLICT, PENDING };
+
+;return module.exports})();
+const DOMAIN=(function(){const module={exports:{}};const exports=module.exports;const require=function(){return SAMPLE};'use strict';
+// SOC trial scorecard: scores AI SOC analyst trials side by side against the buyer's own answer key.
+// The buyer replays alerts its team already closed to each vendor, then sends four things: the answer key, every
+// vendor's verdicts, the trial plan (prose) and what each vendor's trial report claims (prose).
+// This file does every check and every number: answer key problems, scope, accuracy, missed confirmed threats,
+// end-to-end coverage (low and medium severity included), time to verdict against Tier 1 on the same alerts,
+// evidence behind each verdict, the pass/fail floors and the weighted pick.
+// The model only reads prose: the plan into floors and scope, the reports into claims, and the reasoning behind each
+// wrong verdict into a cause. Nothing it says reaches the result without passing validate().
+
+const S = require('./sample');
+const MAX = { key: 20000, verdicts: 20000, lines: 300 };
+
+// The published floors this scorecard starts from, and the two speed numbers the guide leaves open.
+const FLOORS = {
+  accuracy_min: { label: 'Verdict accuracy', value: 90, unit: '%', origin: 'guide floor' },
+  max_missed: { label: 'Missed confirmed threats', value: 0, unit: '', origin: 'guide floor' },
+  coverage_min: { label: 'End-to-end coverage', value: 95, unit: '%', origin: 'guide floor' },
+  speed_ratio: { label: 'Median time vs Tier 1', value: 0.5, unit: 'x', origin: 'default here (the guide says "materially faster")' },
+  slower_share_max: { label: 'Verdicts slower than Tier 1', value: 10, unit: '%', origin: 'default here (the guide says "consistent")' },
+  evidence_min: { label: 'Verdicts with an evidence chain', value: 100, unit: '%', origin: 'guide floor' },
+};
+const METRICS = { accuracy_pct: 'verdict accuracy', coverage_pct: 'alerts handled end to end', median_minutes: 'median minutes to verdict', mean_minutes: 'average minutes to verdict', missed_threats: 'missed threats', evidence_pct: 'verdicts with evidence' };
+const CAUSES = ['missing context', 'wrong context', 'stopped early', 'wrong data source', 'reasoning contradicts verdict', 'no evidence', 'answer key may be wrong'];
+const FAMILIES = ['siem', 'edr', 'identity', 'cloud', 'email'];
+
+const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n || 120);
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[,\s%]/g, '')); return isFinite(n) ? n : null; };
+const r1 = x => Math.round(x * 10) / 10;
+const pct = (a, b) => b ? r1(a / b * 100) : 0;
+const norm = s => String(s || '').toLowerCase().replace(/[“”"']/g, '').replace(/\s+/g, ' ').trim();
+const median = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+// Lower edge of the 95% Wilson interval: how low the true rate could be, given the number of verdicts.
+function wilsonLow(k, n) { if (!n) return 0; const z = 1.96, p = k / n, d = 1 + z * z / n; return (p + z * z / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d; }
+
+function splitCSV(text) {
+  text = String(text || '').replace(/^﻿/, ''); const first = text.split(/\r?\n/)[0] || '';
+  const cnt = c => first.split(c).length - 1; const d = [',', '\t', '|', ';'].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i];
+    if (c === undefined) { row.push(cur); if (row.some(x => x.trim())) rows.push(row); break; }
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === d) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x.trim())) rows.push(row); row = []; }
+    else cur += c;
+  }
+  return rows;
+}
+function columns(header, spec) {
+  const h = header.map(x => clean(x).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''));
+  const out = {}; for (const [k, names] of Object.entries(spec)) out[k] = h.findIndex(x => names.includes(x)); return out;
+}
+const cell = (r, i, n) => i >= 0 ? clean(r[i], n || 160) : '';
+
+// Sorts a source into the five families the guide asks a trial to cover.
+function family(source, type) {
+  const s = norm(source + ' ' + type);
+  if (/phish|mail|proofpoint|mimecast|abnormal|impersonat|attachment/.test(s)) return 'email';
+  if (/okta|entra|azure ad|active directory|identity|mfa|sign-?in|password|\bduo\b|\bping\b/.test(s)) return 'identity';
+  if (/aws|gcp|azure|cloud|guardduty|cloudtrail|bucket|\biam\b|kubernetes|wiz/.test(s)) return 'cloud';
+  if (/crowdstrike|edr|endpoint|sentinelone|defender for endpoint|carbon black|powershell|lsass|ransomware|binary|process/.test(s)) return 'edr';
+  if (/splunk|siem|sentinel|qradar|chronicle|elastic|sumo|correlation|firewall|proxy|network/.test(s)) return 'siem';
+  return 'other';
+}
+function sev(v) { const s = norm(v); if (/crit|^4$|^p1$/.test(s)) return 'critical'; if (/high|^3$|^p2$/.test(s)) return 'high'; if (/med|^2$|^p3$/.test(s)) return 'medium'; if (/low|info|^1$|^p4$|^0$/.test(s)) return 'low'; return 'unknown'; }
+function keyVerdict(v) { const s = norm(v); if (/^(malicious|true positive|tp|confirmed|threat|incident|bad)$/.test(s)) return 'malicious'; if (/^(benign|false positive|fp|clean|no threat|expected|good)$/.test(s)) return 'benign'; return null; }
+function aiVerdict(v) {
+  const s = norm(v);
+  if (/^(malicious|true positive|tp|threat|confirmed|bad)$/.test(s)) return 'malicious';
+  if (/^(benign|false positive|fp|closed|clean|no threat|good)$/.test(s)) return 'benign';
+  if (/escalat|needs? (human|review)|inconclusive|unknown|suspicious|undetermined/.test(s)) return 'escalated';
+  return 'none';
+}
+
+function prepare(body) {
+  body = body || {}; const nl = s => String(s || '').replace(/\r\n?/g, '\n').trim();
+  const blank = !nl(body.answer_key) && !nl(body.verdicts) && !nl(body.plan) && !nl(body.reports);
+  const inp = blank ? { answer_key: S.ANSWER_KEY, verdicts: S.VERDICTS, plan: S.PLAN, reports: S.REPORTS } : body;
+  const isSample = blank || (nl(inp.answer_key) === nl(S.ANSWER_KEY) && nl(inp.verdicts) === nl(S.VERDICTS) && nl(inp.plan) === nl(S.PLAN) && nl(inp.reports) === nl(S.REPORTS));
+  const warnings = [];
+
+  const kr = splitCSV(inp.answer_key);
+  if (kr.length < 2) return { error: 'Add the answer key: a CSV of alerts your team already closed, with alert_id and human_verdict columns.' };
+  if (kr.length - 1 > MAX.key) return { error: 'The answer key has more than ' + MAX.key + ' alerts. A trial set of a few hundred is enough.' };
+  const kc = columns(kr[0], { id: ['alert_id', 'id', 'alert', 'event_id', 'ticket', 'case_id'], source: ['source', 'tool', 'product', 'data_source', 'log_source'], type: ['alert_type', 'type', 'rule', 'rule_name', 'detection', 'name', 'title'], severity: ['severity', 'priority', 'sev'], verdict: ['human_verdict', 'verdict', 'disposition', 'outcome', 'answer', 'ground_truth', 'resolution'], tier1: ['tier1_minutes', 'triage_minutes', 'minutes', 'human_minutes', 'time_to_triage', 'mttt'], notes: ['notes', 'note', 'comment', 'comments'] });
+  if (kc.id < 0 || kc.verdict < 0) return { error: 'The answer key needs an alert id column (like "alert_id") and a verdict column (like "human_verdict").' };
+  const seen = new Map(), held = [];
+  kr.slice(1).forEach((r, i) => {
+    const id = cell(r, kc.id, 60); if (!id) { warnings.push('Answer key row ' + (i + 2) + ' has no alert id, so it was skipped.'); return; }
+    const x = { id, row: i + 2, source: cell(r, kc.source, 60), type: cell(r, kc.type, 80) || 'Unlabeled', severity: sev(cell(r, kc.severity)), verdict_raw: cell(r, kc.verdict, 40), verdict: keyVerdict(cell(r, kc.verdict)), tier1: num(cell(r, kc.tier1)), notes: cell(r, kc.notes) };
+    x.family = family(x.source, x.type);
+    (seen.get(id) || seen.set(id, []).get(id)).push(x);
+  });
+  const key = new Map();
+  for (const [id, xs] of seen) {
+    const vs = [...new Set(xs.map(x => x.verdict))];
+    if (xs.length > 1 && vs.length > 1) { held.push({ id, type: xs[0].type, rows: xs.map(x => x.row), why: 'appears ' + xs.length + ' times with different verdicts (' + xs.map(x => x.verdict_raw || 'blank').join(', ') + ')' }); continue; }
+    if (!xs[0].verdict) { held.push({ id, type: xs[0].type, rows: xs.map(x => x.row), why: 'has no final verdict ("' + (xs[0].verdict_raw || 'blank') + '"' + (xs[0].notes ? ', ' + xs[0].notes : '') + ')' }); continue; }
+    if (xs.length > 1) warnings.push('Alert ' + id + ' appears ' + xs.length + ' times in the answer key with the same verdict; it is scored once.');
+    key.set(id, xs[0]);
+  }
+  if (!key.size) return { error: 'No alert in the answer key has a usable verdict. Use malicious or benign (true positive and false positive also work).' };
+
+  const vr = splitCSV(inp.verdicts);
+  if (vr.length < 2) return { error: 'Add the vendor verdicts: a CSV with vendor, alert_id and verdict, one row per alert per vendor.' };
+  if (vr.length - 1 > MAX.verdicts) return { error: 'The verdicts file has more than ' + MAX.verdicts + ' rows.' };
+  const vc = columns(vr[0], { vendor: ['vendor', 'system', 'product', 'tool', 'trial'], id: ['alert_id', 'id', 'alert', 'event_id', 'ticket', 'case_id'], verdict: ['verdict', 'ai_verdict', 'disposition', 'outcome', 'result', 'classification'], minutes: ['minutes_to_verdict', 'minutes', 'time_to_verdict', 'duration_minutes', 'mttv'], items: ['evidence_items', 'evidence', 'queries', 'evidence_count', 'artifacts'], reasoning: ['reasoning', 'summary', 'explanation', 'rationale', 'notes', 'narrative'] });
+  if (vc.id < 0 || vc.verdict < 0) return { error: 'The verdicts file needs an alert id column and a verdict column.' };
+  const verdicts = new Map(), stray = [], dupes = [];
+  vr.slice(1).forEach((r, i) => {
+    const vendor = cell(r, vc.vendor, 60) || 'Vendor', id = cell(r, vc.id, 60); if (!id) return;
+    if (!verdicts.has(vendor)) verdicts.set(vendor, new Map());
+    const m = verdicts.get(vendor);
+    if (m.has(id)) { dupes.push(vendor + ' ' + id); return; }
+    const raw = cell(r, vc.verdict, 40), x = { id, row: i + 2, verdict: aiVerdict(raw), verdict_raw: raw, minutes: num(cell(r, vc.minutes)), items: vc.items >= 0 ? num(cell(r, vc.items)) : null, reasoning: cell(r, vc.reasoning, 1200) };
+    if (!key.has(id) && !held.some(h => h.id === id)) { stray.push({ vendor, id }); return; }
+    m.set(id, x);
+  });
+  if (dupes.length) warnings.push(dupes.length + ' repeated verdict row' + (dupes.length > 1 ? 's were' : ' was') + ' ignored; the first one counts (' + dupes.slice(0, 4).join(', ') + (dupes.length > 4 ? ', ...' : '') + ').');
+  if (!verdicts.size) return { error: 'No verdict row has an alert id. Check the alert_id column in the verdicts file.' };
+  if (verdicts.size > 8) return { error: 'The verdicts file names more than 8 vendors. Check the vendor column.' };
+  if (vc.items < 0 && vc.reasoning < 0) warnings.push('The verdicts file has no evidence or reasoning column, so no verdict can show an evidence chain.');
+
+  // Lines keep their numbers as pasted (blank lines count), so a person can find the line a result cites.
+  const lines = t => nl(t).split('\n').slice(0, MAX.lines).map((x, i) => ({ line: i + 1, text: clean(x, 400) })).filter(l => l.text);
+  const planLines = lines(inp.plan), reportLines = lines(inp.reports);
+  // A report line belongs to the vendor named most recently at the start of a line.
+  const vendors = [...verdicts.keys()]; let cur = null;
+  reportLines.forEach(l => { const v = vendors.find(n => norm(l.text).startsWith(norm(n)) || new RegExp('^#*\\s*' + norm(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(norm(l.text))); if (v) cur = v; l.vendor = cur; });
+  return { ctx: { key, held, verdicts, vendors, stray, planLines, reportLines, isSample, warnings } };
+}
+
+// Numbers a line actually states, with the words people use for them.
+function numbersOn(text) {
+  const t = norm(text), out = (t.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+  if (/\b(zero|no|none|never)\b/.test(t)) out.push(0); if (/\bhalf\b/.test(t)) out.push(0.5); if (/\ba third\b|\bone third\b/.test(t)) out.push(0.33);
+  if (/\ba quarter\b/.test(t)) out.push(0.25); if (/\b(every|all|each|full)\b/.test(t)) out.push(100);
+  return out;
+}
+const stated = (text, v) => { const n = numbersOn(text); return n.some(x => Math.abs(x - v) < 1e-9 || Math.abs(x - v * 100) < 1e-9); };
+
+function validate(ctx, d) {
+  d = d || {}; const rej = [], R = (what, why) => rej.push({ what: clean(what, 160), why });
+  const planLine = n => ctx.planLines.find(l => l.line === Math.round(num(n)));
+  const criteria = {};
+  for (const [k, f] of Object.entries(FLOORS)) criteria[k] = { key: k, label: f.label, value: f.value, unit: f.unit, origin: f.origin, line: null };
+  for (const [k, x] of Object.entries((d.floors && typeof d.floors === 'object') ? d.floors : {})) {
+    if (!FLOORS[k] || !x) { R('floor ' + k, 'not a floor this scorecard knows'); continue; }
+    let v = num(x.value); const l = planLine(x.line);
+    if (v == null) { R(FLOORS[k].label, 'no number given'); continue; }
+    if (!l) { R(FLOORS[k].label + ' ' + v, 'cites a plan line that does not exist'); continue; }
+    if (!stated(l.text, v)) { R(FLOORS[k].label + ' ' + v, 'plan line ' + l.line + ' does not state that number'); continue; }
+    if (k === 'speed_ratio' && v > 1) v = v / 100;
+    if (k !== 'speed_ratio' && k !== 'max_missed' && (v < 0 || v > 100)) { R(FLOORS[k].label + ' ' + v, 'not a percentage'); continue; }
+    criteria[k] = Object.assign({}, criteria[k], { value: v, origin: 'plan line ' + l.line, line: l.line });
+  }
+  const types = new Map(); for (const a of ctx.key.values()) types.set(norm(a.type), a.type);
+  const scope = [];
+  for (const o of Array.isArray(d.out_of_scope) ? d.out_of_scope.slice(0, 40) : []) {
+    const l = planLine(o && o.line), what = clean(o && (o.alert_type || o.source), 80);
+    if (!what) continue;
+    if (!l) { R('out of scope: ' + what, 'cites a plan line that does not exist'); continue; }
+    if (!/out of scope|exclud|not (be )?scored|leave out|leave them out|do not count|don.?t count|not count|ignore/.test(norm(l.text))) { R('out of scope: ' + what, 'plan line ' + l.line + ' does not take anything out of scope'); continue; }
+    if (!norm(l.text).includes(norm(what))) { R('out of scope: ' + what, 'plan line ' + l.line + ' does not name it'); continue; }
+    const t = types.get(norm(what)), fam = FAMILIES.includes(norm(what)) ? norm(what) : null;
+    if (!t && !fam) { R('out of scope: ' + what, 'no alert type or source family by that name in the answer key'); continue; }
+    scope.push({ type: t || null, family: fam, line: l.line, label: t || fam });
+  }
+  let weights = { accuracy: 40, coverage: 20, speed: 20, evidence: 20, origin: 'default here', line: null };
+  if (d.weights && typeof d.weights === 'object') {
+    const l = planLine(d.weights.line), w = ['accuracy', 'coverage', 'speed', 'evidence'].map(k => num(d.weights[k]));
+    if (!l) R('weights', 'cites a plan line that does not exist');
+    else if (w.some(x => x == null || x < 0)) R('weights', 'each of accuracy, coverage, speed and evidence needs a number');
+    else if (w.some(x => !stated(l.text, x))) R('weights', 'plan line ' + l.line + ' does not state every weight');
+    else weights = { accuracy: w[0], coverage: w[1], speed: w[2], evidence: w[3], origin: 'plan line ' + l.line, line: l.line };
+  }
+  const claims = [];
+  for (const c of Array.isArray(d.claims) ? d.claims.slice(0, 60) : []) {
+    const l = ctx.reportLines.find(x => x.line === Math.round(num(c && c.line))), v = num(c && c.value), vendor = ctx.vendors.find(n => norm(n) === norm(c && c.vendor));
+    const what = clean((c && c.vendor) + ' ' + (c && c.metric) + ' ' + (c && c.value), 100);
+    if (!vendor) { R(what, 'no vendor by that name in the verdicts file'); continue; }
+    if (!METRICS[c.metric]) { R(what, 'not a metric the scorecard can check'); continue; }
+    if (!l || v == null) { R(what, 'cites a report line that does not exist, or gives no number'); continue; }
+    if (l.vendor !== vendor && !norm(l.text).includes(norm(vendor))) { R(what, 'report line ' + l.line + ' is not in ' + vendor + '\'s part of the reports'); continue; }
+    if (!stated(l.text, v)) { R(what, 'report line ' + l.line + ' does not state that number'); continue; }
+    if (claims.some(x => x.vendor === vendor && x.metric === c.metric)) continue;
+    claims.push({ vendor, metric: c.metric, value: v, line: l.line, text: l.text });
+  }
+  const reviews = [];
+  for (const m of Array.isArray(d.miss_reviews) ? d.miss_reviews.slice(0, 200) : []) {
+    const vendor = ctx.vendors.find(n => norm(n) === norm(m && m.vendor)), id = clean(m && m.alert_id, 60), what = clean((m && m.vendor) + ' ' + id, 80);
+    if (!vendor) { R(what, 'no vendor by that name'); continue; }
+    const a = ctx.key.get(id), v = ctx.verdicts.get(vendor).get(id);
+    if (!a || !v || (v.verdict !== 'malicious' && v.verdict !== 'benign') || v.verdict === a.verdict) { R(what, 'not a wrong verdict for that vendor'); continue; }
+    if (!CAUSES.includes(m.cause)) { R(what, '"' + clean(m.cause, 40) + '" is not one of the causes'); continue; }
+    const qq = norm(m.quote);
+    if (qq.length < 8 || !norm(v.reasoning).includes(qq)) { R(what + ' quote', 'not found in the vendor\'s reasoning for that alert'); continue; }
+    if (reviews.some(x => x.vendor === vendor && x.id === id)) continue;
+    reviews.push({ vendor, id, cause: m.cause, quote: clean(m.quote, 240), note: clean(m.note, 260) });
+  }
+  const questions = [];
+  for (const q of Array.isArray(d.questions) ? d.questions.slice(0, 20) : []) { const t = clean(q && q.question, 400); if (t) questions.push({ question: t, line: planLine(q.line) ? Math.round(num(q.line)) : null, from: 'reading' }); }
+  return { criteria, scope, weights, claims, reviews, questions, rejected: rej, summary: clean(d.summary, 500) };
+}
+
+function score(ctx, vendor, scoped, crit) {
+  const vm = ctx.verdicts.get(vendor), m = { scored: scoped.length, covered: 0, correct: 0, fn: 0, fp: 0, escalated: 0, none: 0, evidence: 0, slower: 0, benign: 0, benign_ok: 0, threats: 0, lowmed: 0, lowmed_covered: 0 };
+  const mins = [], t1 = [], misses = [], noEvidence = [], uninvestigated = [];
+  for (const a of scoped) {
+    const v = vm.get(a.id), ver = v ? v.verdict : 'none', cov = ver === 'malicious' || ver === 'benign';
+    if (a.verdict === 'malicious') m.threats++; else m.benign++;
+    if (a.severity === 'low' || a.severity === 'medium') { m.lowmed++; if (cov) m.lowmed_covered++; }
+    if (!cov) { m[ver === 'escalated' ? 'escalated' : 'none']++; if (a.verdict === 'malicious') uninvestigated.push({ id: a.id, type: a.type, verdict: ver }); continue; }
+    m.covered++;
+    const chain = (v.items == null ? false : v.items >= 1) && v.reasoning.length >= 40;
+    if (chain) m.evidence++; else noEvidence.push({ id: a.id, type: a.type, reasoning: v.reasoning });
+    if (ver === a.verdict) { m.correct++; if (a.verdict === 'benign' && chain) m.benign_ok++; }
+    else { if (a.verdict === 'malicious') m.fn++; else m.fp++; misses.push({ id: a.id, type: a.type, family: a.family, severity: a.severity, key: a.verdict, ai: ver, kind: a.verdict === 'malicious' ? 'missed threat' : 'false alarm', reasoning: v.reasoning }); }
+    if (v.minutes != null) { mins.push(v.minutes); if (a.tier1 != null) { t1.push(a.tier1); if (v.minutes > a.tier1) m.slower++; } }
+  }
+  m.accuracy = pct(m.correct, m.covered); m.accuracy_all = pct(m.correct, m.scored); m.coverage = pct(m.covered, m.scored); m.lowmed_coverage = pct(m.lowmed_covered, m.lowmed);
+  m.accuracy_low = r1(wilsonLow(m.correct, m.covered) * 100); m.evidence_pct = pct(m.evidence, m.covered); m.benign_ok_pct = pct(m.benign_ok, m.benign);
+  m.median = median(mins); m.mean = mins.length ? r1(mins.reduce((a, b) => a + b, 0) / mins.length) : null; m.tier1_median = median(t1); m.timed = mins.length;
+  m.ratio = m.median != null && m.tier1_median ? Math.round(m.median / m.tier1_median * 100) / 100 : null; m.slower_pct = pct(m.slower, t1.length);
+  const exact = { accuracy: m.covered ? m.correct / m.covered * 100 : 0, coverage: m.scored ? m.covered / m.scored * 100 : 0, evidence: m.covered ? m.evidence / m.covered * 100 : 0 };
+  const c = k => crit[k].value;
+  const floors = {
+    accuracy: { pass: m.covered > 0 && exact.accuracy >= c('accuracy_min'), value: m.accuracy + '%', floor: '≥ ' + c('accuracy_min') + '%' },
+    missed: { pass: m.covered > 0 && m.fn <= c('max_missed'), value: String(m.fn), floor: '≤ ' + c('max_missed') },
+    coverage: { pass: exact.coverage >= c('coverage_min'), value: m.coverage + '%', floor: '≥ ' + c('coverage_min') + '%' },
+    speed: { pass: m.ratio != null && m.ratio <= c('speed_ratio') && m.slower_pct <= c('slower_share_max'), value: m.median == null ? 'no times' : m.median + ' vs ' + m.tier1_median + ' min, ' + m.slower_pct + '% slower', floor: '≤ ' + c('speed_ratio') + 'x Tier 1, ≤ ' + c('slower_share_max') + '% slower' },
+    evidence: { pass: m.covered > 0 && exact.evidence >= c('evidence_min'), value: m.evidence_pct + '%', floor: '≥ ' + c('evidence_min') + '%' },
+  };
+  const failed = Object.entries(floors).filter(([, f]) => !f.pass).map(([k]) => k);
+  const cautions = [];
+  if (floors.accuracy.pass && m.accuracy_low < c('accuracy_min')) cautions.push('Accuracy clears ' + c('accuracy_min') + '% on these ' + m.covered + ' verdicts, but the true rate could be as low as ' + m.accuracy_low + '% at this sample size.');
+  if (uninvestigated.length) cautions.push(uninvestigated.length + ' confirmed threat' + (uninvestigated.length > 1 ? 's were' : ' was') + ' not investigated end to end (' + uninvestigated.map(u => u.type + ', ' + u.verdict).join('; ') + '). Counted against coverage, not as a miss.');
+  return { name: vendor, m, floors, failed, pass: !failed.length, misses, noEvidence, uninvestigated, cautions };
+}
+const FLOOR_NAMES = { accuracy: 'accuracy', missed: 'missed threats', coverage: 'coverage', speed: 'speed', evidence: 'evidence' };
+
+function build(ctx, draft, source) {
+  const v = validate(ctx, draft), crit = v.criteria;
+  const out = new Map(); const scoped = [];
+  for (const a of ctx.key.values()) { const s = v.scope.find(x => (x.type && x.type === a.type) || (x.family && x.family === a.family)); if (s) out.set(s.label, (out.get(s.label) || 0) + 1); else scoped.push(a); }
+  const vendors = ctx.vendors.map(n => score(ctx, n, scoped, crit));
+  const w = v.weights, wsum = (w.accuracy + w.coverage + w.speed + w.evidence) || 1;
+  vendors.forEach(x => { const sp = x.m.ratio == null ? 0 : Math.max(0, Math.min(100, (1 - x.m.ratio) * 100)); x.score = r1((w.accuracy * x.m.accuracy + w.coverage * x.m.coverage + w.speed * sp + w.evidence * x.m.evidence_pct) / wsum); });
+  // Wrong verdicts with the reviewed cause, if a valid review exists.
+  vendors.forEach(x => x.misses.forEach(mm => { const rv = v.reviews.find(r => r.vendor === x.name && r.id === mm.id); if (rv) Object.assign(mm, { cause: rv.cause, quote: rv.quote, note: rv.note }); }));
+  // Claims against the checked numbers. Percentages hold within 1.5 points; minutes hold if not above the claim by more than half a minute.
+  const claims = v.claims.map(c => {
+    const x = vendors.find(y => y.name === c.vendor).m;
+    const actual = { accuracy_pct: x.accuracy, coverage_pct: x.coverage, median_minutes: x.median, mean_minutes: x.mean, missed_threats: x.fn, evidence_pct: x.evidence_pct }[c.metric];
+    const holds = actual == null ? null : /minutes/.test(c.metric) ? actual <= c.value + 0.5 : c.metric === 'missed_threats' ? actual <= c.value : Math.abs(actual - c.value) <= 1.5;
+    return Object.assign({}, c, { label: METRICS[c.metric], actual, holds });
+  });
+  const passers = vendors.filter(x => x.pass).sort((a, b) => b.score - a.score);
+  const claimedAcc = n => (claims.find(c => c.vendor === n && c.metric === 'accuracy_pct') || {}).value;
+  const naiveList = vendors.map(x => ({ name: x.name, acc: claimedAcc(x.name) != null ? claimedAcc(x.name) : x.m.accuracy, claimed: claimedAcc(x.name) != null })).sort((a, b) => b.acc - a.acc);
+  const naive = naiveList[0] ? Object.assign({}, naiveList[0], { pass: vendors.find(x => x.name === naiveList[0].name).pass, failed: vendors.find(x => x.name === naiveList[0].name).failed }) : null;
+  const pick = passers[0] ? { name: passers[0].name, score: passers[0].score, tie: passers.length > 1 && passers[1].score === passers[0].score } : null;
+  const fails = x => x.failed.map(f => FLOOR_NAMES[f]).join(' and ');
+  let hook = '';
+  if (naive && pick && naive.name === pick.name) hook = naive.name + ' has the highest ' + (naive.claimed ? 'reported' : '') + ' accuracy and also clears every floor.';
+  else if (naive && !naive.pass) { const x = vendors.find(y => y.name === naive.name); hook = 'Pick by ' + (naive.claimed ? 'reported' : 'headline') + ' accuracy and you choose ' + naive.name + ' (' + naive.acc + '%). Checked against the answer key, it fails ' + fails(x) + (x.m.fn ? ': it called ' + x.m.fn + ' confirmed threat' + (x.m.fn > 1 ? 's' : '') + ' benign' : '') + (x.failed.includes('coverage') ? (x.m.fn ? ' and' : ':') + ' it investigated ' + x.m.coverage + '% of alerts end to end' : '') + '.' + (pick ? ' ' + (passers.length === 1 ? 'Only ' + pick.name + ' passes.' : pick.name + ' scores best of the ' + passers.length + ' that pass.') : ' No vendor passes every floor.'); }
+  else if (!pick) hook = 'No vendor clears every floor.';
+  else hook = pick.name + ' scores best of the vendors that pass.';
+
+  // Answer key quality: the mix the guide asks for, and how much the zero-miss floor rests on.
+  const mix = { families: {}, severities: {}, threats: scoped.filter(a => a.verdict === 'malicious').length };
+  scoped.forEach(a => { mix.families[a.family] = (mix.families[a.family] || 0) + 1; mix.severities[a.severity] = (mix.severities[a.severity] || 0) + 1; });
+  const keyNotes = [];
+  const missingFam = FAMILIES.filter(f => !mix.families[f]); if (missingFam.length) keyNotes.push('The scored set has no ' + missingFam.join(', ') + ' alerts, which the guide says a trial should include.');
+  const lm = (mix.severities.low || 0) + (mix.severities.medium || 0); if (scoped.length && lm / scoped.length < 0.4) keyNotes.push('Only ' + pct(lm, scoped.length) + '% of scored alerts are low or medium severity; the guide stresses those.');
+  if (mix.threats < 10) keyNotes.push('Only ' + mix.threats + ' confirmed threats in the scored set, so the zero-miss check rests on very few alerts.');
+  else keyNotes.push('The zero-miss check rests on ' + mix.threats + ' confirmed threats.');
+  if (mix.families.other) keyNotes.push(mix.families.other + ' alerts could not be sorted into a source family; check the source column.');
+
+  // Questions: code-generated first, then the reading's.
+  const questions = [];
+  ctx.held.forEach(h => questions.push({ question: 'Alert ' + h.id + ' (' + h.type + ') ' + h.why + '. What is the final verdict? It is left out of every score until then.', from: 'answer key' }));
+  vendors.forEach(x => { const r = v.reviews.filter(y => y.vendor === x.name && y.cause === 'answer key may be wrong'); r.forEach(y => { if (!v.questions.some(q => q.question.includes(y.id))) questions.push({ question: x.name + '\'s reasoning on ' + y.id + ' suggests the answer key may be wrong ("' + y.quote + '"). Should Tier 1 re-check it before scoring?', from: 'reading' }); }); });
+  const strays = {}; ctx.stray.forEach(s => (strays[s.vendor] = strays[s.vendor] || []).push(s.id));
+  Object.entries(strays).forEach(([n, ids]) => questions.push({ question: n + ' returned ' + ids.length + ' verdict' + (ids.length > 1 ? 's' : '') + ' for alerts not in the answer key (' + ids.slice(0, 3).join(', ') + '). Were these replayed by mistake, or is the key missing rows?', from: 'verdicts' }));
+  claims.filter(c => c.holds === false).forEach(c => questions.push({ question: 'Ask ' + c.vendor + ' how it measured "' + c.text + '". On your answer key the figure is ' + c.actual + (/minutes/.test(c.metric) ? ' minutes' : c.metric === 'missed_threats' ? '' : '%') + '.', from: 'claims' }));
+  questions.push(...v.questions);
+  const cited = new Set([].concat(Object.values(crit).map(c => c.line), v.scope.map(s => s.line), [v.weights.line], v.questions.map(q => q.line)).filter(Boolean));
+  const unread = ctx.planLines.filter(l => !cited.has(l.line) && /\d|zero|half|every|out of scope|exclud/i.test(l.text)).map(l => l.line);
+  const counts = { alerts: ctx.key.size + ctx.held.length, scored: scoped.length, held: ctx.held.length, out_of_scope: [...out.values()].reduce((a, b) => a + b, 0), threats: mix.threats, vendors: vendors.length, passing: passers.length };
+  const note = source === 'sample' ? 'No model key is set, so this shows a stored reading of the sample plan, reports and misses. The scores are computed live.' : source === 'rules' ? 'The plan and reports were read with simple patterns (no model). Floors the plan does not state in a familiar way fall back to the guide\'s, and misses have no cause.' : '';
+  return { source, note, counts, criteria: Object.values(crit), weights: v.weights, scope: v.scope.map(s => ({ label: s.label, line: s.line, count: out.get(s.label) || 0 })), vendors, claims, pick, naive, hook, mix, keyNotes, held: ctx.held, stray: ctx.stray, questions, rejected: v.rejected, warnings: ctx.warnings, unread_lines: unread, agent_summary: v.summary };
+}
+
+// The no-model reading: patterns for the plan's floors and the reports' headline numbers.
+function keywordReading(ctx) {
+  const floors = {}, out = [], claims = [], first = (t, re) => { const m = t.match(re); return m ? num(m[1]) : null; };
+  const P = '(\\d+(?:\\.\\d+)?)\\s*(?:%|percent)';
+  for (const l of ctx.planLines) {
+    const t = norm(l.text);
+    if (/accura/.test(t) && first(t, new RegExp(P)) != null && !floors.accuracy_min) floors.accuracy_min = { value: first(t, new RegExp(P)), line: l.line };
+    if (/coverage/.test(t) && first(t, new RegExp(P)) != null && !floors.coverage_min) floors.coverage_min = { value: first(t, new RegExp(P)), line: l.line };
+    if (/miss/.test(t) && /\b(zero|no)\b/.test(t) && !floors.max_missed) floors.max_missed = { value: 0, line: l.line };
+    if (/median|faster/.test(t)) { if (/\bhalf\b/.test(t)) floors.speed_ratio = { value: 0.5, line: l.line }; const s = first(t, new RegExp(P + '[^.]*slower')); if (s != null) floors.slower_share_max = { value: s, line: l.line }; }
+    if (/evidence|reasoning/.test(t) && /\b(every|all|each)\b/.test(t) && !floors.evidence_min) floors.evidence_min = { value: 100, line: l.line };
+    if (/out of scope|exclud/.test(t)) { const seen = new Set(); for (const a of ctx.key.values()) if (!seen.has(a.type) && t.includes(norm(a.type))) { seen.add(a.type); out.push({ alert_type: a.type, line: l.line }); } }
+  }
+  const wl = ctx.planLines.find(l => /weight/i.test(l.text)), weights = {};
+  if (wl) { const t = norm(wl.text); ['accuracy', 'coverage', 'speed', 'evidence'].forEach(k => { const m = t.match(new RegExp(k + '\\D{0,12}(\\d+)')); if (m) weights[k] = num(m[1]); }); weights.line = wl.line; }
+  for (const l of ctx.reportLines) {
+    if (!l.vendor) continue; const t = norm(l.text), add = (metric, value) => { if (value != null) claims.push({ vendor: l.vendor, metric, value, line: l.line }); };
+    if (/accura/.test(t)) add('accuracy_pct', first(t, new RegExp(P)));
+    else if (/alerts? (handled|processed|covered|investigated|resolved)/.test(t)) add('coverage_pct', first(t, new RegExp(P)));
+    if (/median/.test(t)) add('median_minutes', first(t, /(\d+(?:\.\d+)?)\s*min/));
+    else if (/average|mean/.test(t)) add('mean_minutes', first(t, /(\d+(?:\.\d+)?)\s*min/));
+    if (/missed threats?/.test(t)) add('missed_threats', /\b(zero|no)\b/.test(t) ? 0 : first(t, /(\d+)\s*missed/));
+  }
+  return { floors, out_of_scope: out, weights: Object.keys(weights).length > 1 ? weights : undefined, claims };
+}
+function base(ctx) { return ctx.isSample ? build(ctx, S.READING, 'sample') : build(ctx, keywordReading(ctx), 'rules'); }
+
+const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v == null ? '' : v);
+const csv = (head, rows) => head.join(',') + '\n' + rows.map(r => r.map(q).join(',')).join('\n') + '\n';
+const scorecardCSV = r => csv(['dimension', 'floor'].concat(r.vendors.map(x => x.name)), [
+  ['Verdict accuracy', r.vendors[0] ? r.vendors[0].floors.accuracy.floor : ''].concat(r.vendors.map(x => x.m.accuracy + '% (' + (x.floors.accuracy.pass ? 'pass' : 'fail') + ')')),
+  ['Missed confirmed threats', r.vendors[0] ? r.vendors[0].floors.missed.floor : ''].concat(r.vendors.map(x => x.m.fn + ' (' + (x.floors.missed.pass ? 'pass' : 'fail') + ')')),
+  ['End-to-end coverage', r.vendors[0] ? r.vendors[0].floors.coverage.floor : ''].concat(r.vendors.map(x => x.m.coverage + '% (' + (x.floors.coverage.pass ? 'pass' : 'fail') + ')')),
+  ['Low and medium coverage', ''].concat(r.vendors.map(x => x.m.lowmed_coverage + '%')),
+  ['Time to verdict', r.vendors[0] ? r.vendors[0].floors.speed.floor : ''].concat(r.vendors.map(x => x.floors.speed.value + ' (' + (x.floors.speed.pass ? 'pass' : 'fail') + ')')),
+  ['Benign alerts dismissed with evidence', ''].concat(r.vendors.map(x => x.m.benign_ok_pct + '%')),
+  ['Evidence chain', r.vendors[0] ? r.vendors[0].floors.evidence.floor : ''].concat(r.vendors.map(x => x.m.evidence_pct + '% (' + (x.floors.evidence.pass ? 'pass' : 'fail') + ')')),
+  ['Weighted score', ''].concat(r.vendors.map(x => x.score)),
+  ['Result', ''].concat(r.vendors.map(x => x.pass ? 'PASS' : 'FAIL: ' + x.failed.join(', '))),
+]);
+const missesCSV = r => csv(['vendor', 'alert_id', 'alert_type', 'severity', 'answer_key', 'vendor_verdict', 'kind', 'cause', 'quote', 'note'], r.vendors.flatMap(x => x.misses.map(m => [x.name, m.id, m.type, m.severity, m.key, m.ai, m.kind, m.cause || '', m.quote || '', m.note || ''])));
+
+module.exports = { MAX, FLOORS, METRICS, CAUSES, prepare, validate, build, base, keywordReading, numbersOn, family, aiVerdict, keyVerdict, wilsonLow, splitCSV, scorecardCSV, missesCSV };
+
+;return module.exports})();
+
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const F=['answer_key','verdicts','plan','reports'];
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const inputs=()=>Object.fromEntries(F.map(k=>[k,$(k).value]));
+function local(){const p=D.prepare(inputs());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,model){return (r.source==='agent'?'The agent read the plan, the reports and the wrong verdicts'+(model?' ('+model+')':'')+'. ':'')+(r.note||'')}
+const pf=p=>'<span class="st'+(p?'':' b')+'">'+(p?'PASS':'FAIL')+'</span>';
+const FN={accuracy:'accuracy',missed:'missed threats',coverage:'coverage',speed:'speed',evidence:'evidence'};
+function paint(r,mode){R=r;const n=r.counts;
+ $('nums').innerHTML=[[n.passing+' of '+n.vendors,'vendors pass every floor',n.passing?'g':'r'],[r.pick?r.pick.name:'none','pick',r.pick?'g':'r'],[n.scored,'alerts scored',''],[n.threats,'confirmed threats','']].map(x=>'<div><b class="'+x[2]+'">'+esc(x[0])+'</b><span>'+x[1]+'</span></div>').join('');
+ $('hook').innerHTML=esc(r.hook).replace(/(fails [^:.]+)/,'<b>$1</b>');
+ const claimed=(v,k)=>{const c=r.claims.find(x=>x.vendor===v&&x.metric===k);return c?c.value+'%':'<span class="m">not stated</span>'};
+ $('naive').innerHTML='<thead><tr><th>Vendor</th><th class="n">Reported accuracy</th><th class="n">Checked accuracy</th><th class="n">Missed threats</th><th class="n">Coverage</th><th>Result</th></tr></thead><tbody>'+r.vendors.slice().sort((a,b)=>((r.claims.find(c=>c.vendor===b.name&&c.metric==='accuracy_pct')||{}).value||b.m.accuracy)-((r.claims.find(c=>c.vendor===a.name&&c.metric==='accuracy_pct')||{}).value||a.m.accuracy)).map(v=>'<tr><td>'+esc(v.name)+'</td><td class="n">'+claimed(v.name,'accuracy_pct')+'</td><td class="n">'+v.m.accuracy+'%</td><td class="n">'+v.m.fn+'</td><td class="n">'+v.m.coverage+'%</td><td>'+pf(v.pass)+(v.pass?'':' <span class="m">'+esc(v.failed.map(f=>FN[f]).join(', '))+'</span>')+'</td></tr>').join('')+'</tbody>';
+ $('scs').textContent=n.scored+' alerts scored'+(n.out_of_scope?', '+n.out_of_scope+' out of scope':'')+(n.held?', '+n.held+' held back from the answer key':'')+'. Accuracy counts the verdicts a vendor gave; an escalated or missing verdict counts against coverage instead.';
+ const row=(dim,sub,fl,f)=>'<tr><td class="dim"><b>'+dim+'</b><span>'+esc(sub)+'</span></td><td class="why">'+esc(fl)+'</td>'+r.vendors.map(v=>'<td><div class="cell">'+f(v)+'</div></td>').join('')+'</tr>';
+ const fc=(v,k,val)=>'<span class="v">'+esc(val)+'</span>'+(v.floors[k].pass?'':' '+pf(false));
+ const v0=r.vendors[0];
+ $('sc').innerHTML='<thead><tr><th>Dimension</th><th>Floor</th>'+r.vendors.map(v=>'<th>'+esc(v.name)+'</th>').join('')+'</tr></thead><tbody>'
+  +row('Verdict accuracy','against your answer key',v0.floors.accuracy.floor,v=>fc(v,'accuracy',v.m.accuracy+'%')+'<span class="m">'+v.m.correct+' of '+v.m.covered+'</span>')
+  +row('Missed confirmed threats','called benign',v0.floors.missed.floor,v=>fc(v,'missed',v.m.fn)+'<span class="m">of '+v.m.threats+'</span>')
+  +row('End-to-end coverage','reached a verdict',v0.floors.coverage.floor,v=>fc(v,'coverage',v.m.coverage+'%')+'<span class="m">'+v.m.escalated+' escalated, '+v.m.none+' none</span>')
+  +row('Low and medium severity','coverage','',v=>'<span class="v">'+v.m.lowmed_coverage+'%</span>')
+  +row('Time to verdict','median against Tier 1 on the same alerts',v0.floors.speed.floor,v=>fc(v,'speed',v.m.median==null?'no times':v.m.median+' vs '+v.m.tier1_median+' min')+'<span class="m">'+v.m.slower_pct+'% slower</span>')
+  +row('False alarms','benign alerts called malicious','',v=>'<span class="v">'+v.m.fp+'</span><span class="m">'+v.m.benign_ok_pct+'% of benign dismissed with evidence</span>')
+  +row('Evidence chain','data pulled and reasoning written',v0.floors.evidence.floor,v=>fc(v,'evidence',v.m.evidence_pct+'%')+'<span class="m">'+(v.m.covered-v.m.evidence)+' without</span>')
+  +row('Weighted score',r.weights.origin,'',v=>'<span class="v">'+v.score+'</span>')
+  +'<tr class="res"><td class="dim"><b>Result</b></td><td></td>'+r.vendors.map(v=>'<td>'+pf(v.pass)+(r.pick&&r.pick.name===v.name?' <span class="m">pick</span>':'')+'</td>').join('')+'</tr></tbody>';
+ $('cau').innerHTML=r.vendors.flatMap(v=>v.cautions.map(c=>'<li>'+esc(v.name)+': '+esc(c)+'</li>')).join('');
+ const ms=r.vendors.flatMap(v=>v.misses.map(m=>Object.assign({vendor:v.name},m))).sort((a,b)=>(a.kind==='missed threat'?0:1)-(b.kind==='missed threat'?0:1)||(a.cause?0:1)-(b.cause?0:1));
+ const rev=ms.filter(m=>m.cause||m.kind==='missed threat');
+ $('miss').innerHTML='<thead><tr><th>Vendor</th><th>Alert</th><th>Call</th><th>Cause</th></tr></thead><tbody>'+(rev.length?rev.map(m=>'<tr><td>'+esc(m.vendor)+'</td><td>'+esc(m.id)+'<span class="m">'+esc(m.type)+', '+esc(m.severity)+'</span></td><td><span class="st '+(m.kind==='missed threat'?'b':'w')+'">'+esc(m.kind)+'</span></td><td class="why">'+(m.cause?'<b>'+esc(m.cause)+'</b>: <q>'+esc(m.quote)+'</q><span class="fix">'+esc(m.note)+'</span>':'<span class="m">not reviewed</span> <span class="fix">'+esc(m.reasoning)+'</span>')+'</td></tr>').join(''):'<tr><td colspan="4" class="why">No wrong verdicts reviewed.</td></tr>')+'</tbody>';
+ $('missn').textContent=ms.length+' wrong verdicts in all ('+ms.filter(m=>m.kind==='missed threat').length+' missed threats, '+ms.filter(m=>m.kind!=='missed threat').length+' false alarms). '+ms.filter(m=>!m.cause).length+' have no reviewed cause; the CSV has them all.';
+ const unit=c=>/minutes/.test(c.metric)?' min':c.metric==='missed_threats'?'':'%';
+ $('claims').innerHTML='<thead><tr><th>Vendor</th><th>Report says</th><th class="n">Checked</th><th></th></tr></thead><tbody>'+(r.claims.length?r.claims.map(c=>'<tr><td>'+esc(c.vendor)+'</td><td><q>'+esc(c.text)+'</q><span class="m">line '+c.line+'</span></td><td class="n">'+esc(c.actual)+unit(c)+'</td><td>'+(c.holds?'<span class="st">holds</span>':'<span class="st b">does not hold</span>')+'</td></tr>').join(''):'<tr><td colspan="4" class="why">No claims read.</td></tr>')+'</tbody>';
+ $('crit').innerHTML='<tbody>'+r.criteria.map(c=>'<tr><td>'+esc(c.label)+'</td><td class="n">'+esc(c.value)+esc(c.unit)+'</td><td class="why">'+esc(c.origin)+'</td></tr>').join('')+r.scope.map(s=>'<tr><td>Out of scope</td><td class="n">'+s.count+'</td><td class="why">'+esc(s.label)+', plan line '+s.line+'</td></tr>').join('')+'<tr><td>Pick weights</td><td class="n">'+[r.weights.accuracy,r.weights.coverage,r.weights.speed,r.weights.evidence].join('/')+'</td><td class="why">accuracy, coverage, speed, evidence; '+esc(r.weights.origin)+'</td></tr></tbody>';
+ const fam=Object.entries(r.mix.families).map(([k,v])=>k+' '+v).join(', '),sv=Object.entries(r.mix.severities).map(([k,v])=>k+' '+v).join(', ');
+ $('keys').textContent=n.alerts+' alerts in the answer key. Scored by source: '+fam+'. By severity: '+sv+'.';
+ $('keyl').innerHTML=r.keyNotes.map(x=>'<li>'+esc(x)+'</li>').concat(r.held.map(h=>'<li>Held back: '+esc(h.id)+' '+esc(h.why)+' <span class="m">rows '+h.rows.join(', ')+'</span></li>')).concat(r.stray.length?['<li>'+r.stray.length+' verdict'+(r.stray.length>1?'s':'')+' for alerts not in the key were ignored ('+esc(r.stray.slice(0,3).map(s=>s.vendor+' '+s.id).join(', '))+').</li>']:[]).join('');
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+'</li>').join('')||'<li>No questions.</li>';
+ $('rej').innerHTML=r.rejected.map(x=>'<li>'+esc(x.what)+' <span class="m">'+esc(x.why)+'</span></li>').concat(r.warnings.map(w=>'<li>'+esc(w)+'</li>')).join('')||'<li>Nothing rejected.</li>';
+ $('mode').textContent=mode||modeText(r)}
+const save=(name,text)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('dlsc').onclick=()=>save('soc-trial-scorecard.csv',D.scorecardCSV(R));$('dlmiss').onclick=()=>save('wrong-verdicts.csv',D.missesCSV(R));
+$('cpq').onclick=e=>navigator.clipboard.writeText(R.questions.map((q,i)=>(i+1)+'. '+q.question).join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy questions',1200)});
+const fill=()=>{$('answer_key').value=S.ANSWER_KEY;$('verdicts').value=S.VERDICTS;$('plan').value=S.PLAN;$('reports').value=S.REPORTS};
+$('reset').onclick=()=>{fill();msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Score the trials';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the plan, the reports and the wrong verdicts</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(inputs(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+fill();paint(local());ping();
+</script></div></body></html>
